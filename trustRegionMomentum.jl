@@ -4,7 +4,9 @@
 
 using LinearAlgebra
 
-include("s2mpjlib.jl")
+if !isdefined(@__MODULE__, :PB)
+    include("s2mpjlib.jl")
+end
 
 """
 trustRegionMomentum.jl
@@ -131,8 +133,7 @@ Returns
 - `G`  : history of gradient norms per iteration
 - `acc`: acceptance ratio (accepted steps / total iterations)
 """
-function trustRegionDoglegBFGS(pb::PB, pbm::PBM, f::Function)
-    maxIter = 100000
+function trustRegionDoglegBFGS(pb::PB, pbm::PBM, f::Function, maxIter::Int = 100000)
     G = zeros(Float64, maxIter)
     F = copy(G)
     x = copy(pb.x0)
@@ -286,8 +287,7 @@ Returns
 - `G`  : history of gradient norms per iteration
 - `F`  : history of function values per iteration
 """
-function trustRegionDoglegDampedBFGS(pb::PB, pbm::PBM, f::Function)
-    maxIter = 100000
+function trustRegionDoglegDampedBFGS(pb::PB, pbm::PBM, f::Function, maxIter::Int = 100000)
     G = zeros(Float64, maxIter)
     F = zeros(Float64, maxIter)
     x = copy(pb.x0)
@@ -442,8 +442,7 @@ the step, and update the trust radius.
 
 Returns `(x, Ng, k, tol, G, F, acc)` as in the BFGS variant.
 """
-function trustRegionDoglegHessian(pb::PB, pbm::PBM, f::Function)
-    maxIter = 100000
+function trustRegionDoglegHessian(pb::PB, pbm::PBM, f::Function, maxIter::Int = 100000)
     G = zeros(Float64, maxIter)
     F = zeros(Float64, maxIter)
     x = copy(pb.x0)
@@ -564,9 +563,8 @@ update is performed at shifted points `(x + v)` to account for the momentum.
 
 Returns `(x, Ng, k, tol, G, F, acc)`.
 """
-function trustRegionMomentumDoglegBFGS(pb::PB, pbm::PBM, f::Function)
+function trustRegionMomentumDoglegBFGS(pb::PB, pbm::PBM, f::Function, maxIter::Int = 100000)
     # Algorithm parameters and initialization
-    maxIter = 100000  # Maximum iterations
     G = zeros(Float64, maxIter)  # Gradient norm history
     F = zeros(Float64, maxIter)  # Function value history
     x = copy(pb.x0)
@@ -727,9 +725,8 @@ damped as in Nocedal and Wright, 2006.
 
 Returns `(x, Ng, k, tol, G)`.
 """
-function trustRegionMomentumDoglegDampedBFGS(pb::PB, pbm::PBM, f::Function)
+function trustRegionMomentumDoglegDampedBFGS(pb::PB, pbm::PBM, f::Function, maxIter::Int = 100000)
     # Algorithm parameters and initialization
-    maxIter = 100000  # Maximum iterations
     G = zeros(Float64, maxIter)  # Gradient norm history
     F = zeros(Float64, maxIter)  # Function value history
     x = copy(pb.x0)
@@ -894,9 +891,8 @@ BFGS version but queries the problem for the Hessian when updating the model.
 
 Returns `(x, Ng, k, tol, G)`.
 """
-function trustRegionMomentumDoglegHessian(pb::PB, pbm::PBM, f::Function)
+function trustRegionMomentumDoglegHessian(pb::PB, pbm::PBM, f::Function, maxIter::Int = 100000)
     # Algorithm parameters and initialization
-    maxIter = 100000  # Maximum iterations
     G = zeros(Float64, maxIter)  # Gradient norm history
     F = zeros(Float64, maxIter)  # Function value history
     x = copy(pb.x0)

@@ -409,7 +409,7 @@ names = [
 
 function loadproblem(name::String)
     # Load the problem from the file
-    filename = "julia_problems/$name.jl";
+    filename = joinpath(@__DIR__, "julia_problems", "$name.jl");
     include(filename);
     
     # Get the function object by name from Main

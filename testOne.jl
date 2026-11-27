@@ -4,7 +4,7 @@ include("s2mpjlib.jl")
 include("trustRegionMomentum.jl")
 include("processingFunctions.jl")
 
-funcName = "VESUVIOULS"
+funcName = isempty(ARGS) ? "VESUVIOULS" : ARGS[1]
 plotting = false
 
 algos = ["trustRegionDoglegHessian", "trustRegionDoglegBFGS", "trustRegionDoglegDampedBFGS", "trustRegionMomentumDoglegHessian", "trustRegionMomentumDoglegBFGS", "trustRegionMomentumDoglegDampedBFGS"]

@@ -9,7 +9,7 @@ end
 
 function loadproblem(name::String)
     # Load the problem from the file
-    filename = "julia_problems/$name.jl";
+    filename = joinpath(@__DIR__, "julia_problems", "$name.jl");
     include(filename);
 end
 
@@ -53,7 +53,9 @@ function compute_performance_profile(data::AbstractMatrix, metric_indices)
 
     # Determine tau range
     finite_ratios = filter(isfinite, vec(ratios))
-    tau_max = maximum(finite_ratios) * 1.5
+    if isempty(finite_ratios)
+        return [1.0], zeros(1, n_solvers)
+    end
     taus = sort!(unique!(finite_ratios))   # maybe also ensure 1.0 is included
     if !any(taus .== 1.0)
         pushfirst!(taus, 1.0)
@@ -125,6 +127,15 @@ function compareMethods(functions::Vector{String},algos::Vector{String})
         name = functions[i];
         pb, pbm, probfunc = initProblem(name);
         for j in 1:m
+            aux_algo_name = algos[j];
+            aux_algo = getfield(Main, Symbol(aux_algo_name));
+            try
+                aux_algo(pb, pbm, probfunc, 2);
+            catch e
+                @info "$aux_algo_name failed initialization for $name: $e"
+            end
+        end
+        for j in 1:m
             # Initialize all outputs as NaN
             g = k = t_local = NaN;
             algo_name = algos[j];
@@ -159,6 +170,7 @@ function compareMethodsOneFunc(functionName::String,algos::Vector{String})
         F = zeros(Float64, 100000);
         algo_name = algos[j];
         algo = getfield(Main, Symbol(algo_name));
+        algo(pb, pbm, probfunc,2);
         try
             t = @elapsed _, _, k, _, G, F, acc = algo(pb, pbm, probfunc);
         catch e

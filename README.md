@@ -1,75 +1,89 @@
-# Momentum Trust-Region — Julia code
+# A Momentum Trust-Region Algorithm for Unconstrained Optimization
 
-Julia implementation and experiment code used for the paper “A Momentum Trust-Region Algorithm for Unconstrained Optimization” (Saavedra & Dalmau). This version is specially adapted to run the S2MPJ problem structure and includes the specific algorithms and variants tested in the paper.
+This repository contains the Julia implementation and experiment scripts for the article “A Momentum Trust-Region Algorithm for Unconstrained Optimization” by Jose Miguel Saavedra and Oscar Dalmau.
 
-## Repository structure
-- `trustRegionNesterov.jl` — main algorithms (Nesterov/momentum + trust-region variants)
-- `trustRegionNesterov.jl` (Hessian / BFGS variants included)
-- `functions.jl` — list/loader of S2MPJ problems used in experiments
-- `processingFunctions.jl` — helpers: `initProblem`, profiling, plotting, CSV export
-- `testsHW.jl` — test harness that compares solvers and writes CSV/figures
-- `README.md` — this file
+## Repository contents
+
+- `trustRegionMomentum.jl` — trust-region solvers with exact Hessians, BFGS, damped BFGS, and momentum variants.
+- `functions.jl` — S2MPJ problem names used in the experiments.
+- `processingFunctions.jl` — problem loading, solver comparisons, convergence checks, and performance profiles.
+- `testAll.jl` — runs the solver comparisons over the configured problem list and writes CSV and PDF results.
+- `testOne.jl` — compares the solvers on one problem and writes a summary CSV.
+- `postProcessingFunctions.jl` — regenerates performance-profile figures from a cleaned results CSV.
+- `checkproblems.jl` — checks S2MPJ problems for the unconstrained-problem test set.
 
 ## Requirements
-- Julia (paper used Julia 1.12.5; any recent 1.12.x should work)
-- Recommended packages: `Plots`, `CSV`, `DataFrames`, `StatsBase` (install below)
-- Standard library: `LinearAlgebra`, `DelimitedFiles`, `Base.Threads`
-- S2MPJ problem dataset (download from the official repository and copy the `julia_problems/` folder and 's2mpjlib.jl' file into this repo root)
 
-## Quick start
-1. Open a terminal in the repository root (the folder containing this `README.md`).
-2. (Optional) set number of Julia threads for parallel problem runs:
+- Julia 1.12.5 was used for the reported experiments.
+- Julia package dependencies are declared in `Project.toml`, including `CSV`, `DataFrames`, `Plots`, `StatsBase`, and `SpecialFunctions`.
+- S2MPJ's `s2mpjlib.jl` and `julia_problems/` directory. They are not included in this repository. Obtain them from the [S2MPJ repository](https://github.com/GrattonToint/S2MPJ) and place them in this repository root, preserving the `julia_problems/` directory name.
 
-PowerShell:
+S2MPJ is a separate upstream project distributed under the BSD 3-Clause License; see its [license](https://github.com/GrattonToint/S2MPJ/blob/main/LICENCE.txt). That license does not determine the license for this repository's code.
+
+The reported experiments used eight Julia threads (`JULIA_NUM_THREADS=8`), however, the code can run with any number of threads and the results should be similar, as multithreading is only used for parallelizing the problem set, so each problem is solved on a single thread.
+
+## Setup
+
+From the repository root, install the packages declared in `Project.toml`:
+
+```powershell
+julia --project=. -e "using Pkg; Pkg.instantiate()"
+```
+
+In a POSIX shell, use:
+
+```bash
+julia --project=. -e 'using Pkg; Pkg.instantiate()'
+```
+
+This one-time step resolves and installs the declared Julia dependencies; the S2MPJ files must still be downloaded separately.
+
+Set the number of Julia threads before starting Julia if desired. For example, in PowerShell:
 
 ```powershell
 $env:JULIA_NUM_THREADS = 8
 ```
 
-Linux/macOS:
+Or in a POSIX shell:
 
 ```bash
 export JULIA_NUM_THREADS=8
 ```
 
-3. Install required packages (one-time):
+## Run the experiments
 
-```bash
-julia --project=. -e "using Pkg; Pkg.add([\"Plots\", \"CSV\", \"DataFrames\", \"StatsBase\"]); Pkg.precompile()"
+Run all configured problems:
+
+```text
+julia --project=. testAll.jl
 ```
 
-4. Run the test harness (this executes the experiments and writes CSV + figures):
+This writes `test_results_momentumHessianDampedBFGS.csv`, a cleaned `_clean.csv` results file, and performance-profile PDFs in `Figures_momentumHessianDampedBFGS/`.
 
-```bash
-julia --project=. testsHW.jl
+Run the six solver variants on one problem (the default is `VESUVIOULS`):
+
+```text
+julia --project=. testOne.jl [S2MPJ_PROBLEM_NAME]
 ```
 
-The harness will save CSV results (e.g. `test_results_*.csv`) and figures into folders like `Figures_<test_name>`.
+For example:
 
-## Run a single problem interactively
-Start Julia in the repo root and load helpers:
-
-```julia
-include("s2mpjlib.jl")
-include("functions.jl")          # loads problem definitions
-include("processingFunctions.jl")# provides initProblem()
-include("trustRegionNesterov.jl")
-
-pb, pbm, probfunc = initProblem("AIRCRFTB")  # pick a problem name from functions.jl
-x, g, k, tol, G = trustRegionNesterovDoglegHessian(pb, pbm, probfunc)
+```text
+julia --project=. testOne.jl ROSENBR
 ```
 
-Adjust the solver call to one of the available functions (see `trustRegionNesterov.jl`).
+This writes a `<problem>_summary.csv` file. To regenerate performance profiles from a cleaned results file, pass its stem (without `test_results_` or `_clean.csv`) to:
 
-## Outputs
-- CSV results: saved by `testsHW.jl` as `test_results_<name>.csv`.
-- Figures: saved under `Figures_<test_name>`; filenames like `performance_profile_*.png`.
+```text
+julia --project=. postProcessingFunctions.jl momentumHessianDampedBFGS
+```
 
-## Reproducibility notes
-- Paper experiments used `JULIA_NUM_THREADS=8` and Julia 1.12.5.
+Outputs are written relative to the current working directory. Run these commands from the repository root.
 
-## Contact & citation
-Authors: Jose Miguel Saavedra (jose.saavedra@cimat.mx), Oscar Dalmau (dalmau@cimat.mx).
-If you use this code, please cite the manuscript.
+## Citation
+
+If you use this implementation, please cite the article “A Momentum Trust-Region Method for Unconstrained Optimization” by Jose Miguel Saavedra and Oscar Dalmau.
 
 ## License
+
+The code in this repository is licensed under the BSD 3-Clause License; see [LICENSE](./LICENSE). S2MPJ is a separate upstream dependency and retains its own license.

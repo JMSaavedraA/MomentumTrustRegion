@@ -1,4 +1,6 @@
-include("s2mpjlib.jl")
+if !isdefined(@__MODULE__, :PB)
+    include("s2mpjlib.jl")
+end
 
 
 functionsToTest = [
